@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo Invisible 🎁</title>
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg,#172b4d,#476b91);
+  font-family: Arial,sans-serif;
+  padding: 15px;
+}
+.card {
+  background: white;
+  padding: 30px 22px;
+  border-radius: 20px;
+  text-align: center;
+  width: 100%;
+  max-width: 380px;
+  box-sizing: border-box;
+}
+h1 { color: #243b55; }
+p { color: #667788; }
+select,input,button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 10px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+select,input { border: 1px solid #ccc; }
+button {
+  background: #243b55;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+#resultado {
+  display: none;
+  margin-top: 20px;
+  padding: 20px;
+  background: #e9f6ed;
+  border-radius: 12px;
+}
+#amigo {
+  font-size: 27px;
+  font-weight: bold;
+  color: #24613b;
+}
+#error { color: red; }
+</style>
+</head>
+
+<body>
+<div class="card">
+  <div style="font-size:55px">🎁</div>
+  <h1>Amigo Invisible</h1>
+  <p>¡Descubrí quién te tocó!</p>
+
+  <select id="participante">
+    <option value="">Elegí tu nombre</option>
+    <option>Marcelo</option>
+    <option>Ely</option>
+    <option>Morena</option>
+    <option>Emma</option>
+    <option>Marisa</option>
+    <option>Juan Carlos</option>
+    <option>Camila</option>
+    <option>Juan Manuel</option>
+    <option>Cecilia</option>
+    <option>Titi</option>
+    <option>Neka</option>
+    <option>Valentín</option>
+    <option>Adrian</option>
+    <option>Susy</option>
+    <option>Andrea</option>
+    <option>Dario</option>
+  </select>
+
+  <input id="codigo" type="password"
+    placeholder="Tu clave personal">
+
+  <button onclick="descubrir()">
+    DESCUBRIR MI AMIGO 🎄
+  </button>
+
+  <p id="error"></p>
+
+  <div id="resultado">
+    <p>¡Te tocó regalarle a!</p>
+    <div id="amigo"></div>
+    <p>🤫 ¡Guardá el secreto!</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "TU_URL_DE_SUPABASE";
+const SUPABASE_KEY = "TU_CLAVE_PUBLICA";
+
+const db = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function descubrir() {
+  const nombre = document.getElementById("participante").value;
+  const codigo = document.getElementById("codigo").value;
+  const error = document.getElementById("error");
+  const resultado = document.getElementById("resultado");
+
+  error.innerText = "";
+  resultado.style.display = "none";
+
+  if (!nombre || !codigo) {
+    error.innerText = "Ingresá tu nombre y tu clave.";
+    return;
+  }
+
+  try {
+    const {data, error: fallo} = await db.rpc("ver_amigo", {
+      p_nombre: nombre,
+      p_codigo: codigo
+    });
+
+    if (fallo) throw fallo;
+
+    const amigo = typeof data === "string" ? data : data?.amigo;
+
+    if (!amigo) throw new Error("Sin resultado");
+
+    document.getElementById("amigo").innerText = amigo;
+    resultado.style.display = "block";
+
+  } catch(e) {
+    error.innerText = "No se pudo consultar. Revisá tus datos.";
+  }
+}
+</script>
+</body>
+</html>
